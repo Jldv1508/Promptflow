@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>PromptFlow - 35 Prompts (Música Incluida)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; transition: all 0.3s ease; min-height: 100vh; }
+        
+        body.dark { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%); color: #e4e4e7; }
+        body.light { background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #cbd5e1 100%); color: #1e293b; }
+        
+        body.light .card { background: rgba(255,255,255,0.85); border-color: rgba(0,0,0,0.1); }
+        body.light .card-text { color: #334155; }
+        body.light .header { background: rgba(255,255,255,0.8); border-bottom-color: rgba(0,0,0,0.1); }
+        body.light .search-input { background: rgba(255,255,255,0.9); border-color: rgba(0,0,0,0.15); color: #1e293b; }
+        body.light .filter-btn, body.light .filter-btn-fav, body.light .filter-btn-reset, body.light .export-btn, body.light .cat-btn { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); color: #1e293b; }
+        body.light .float-panel, body.light .modal-content { background: rgba(255,255,255,0.95); color: #1e293b; }
+        body.light .float-panel textarea, body.light .float-panel input, body.light .float-panel select,
+        body.light .modal-content input, body.light .modal-content textarea, body.light .modal-content select { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.15); color: #1e293b; }
+        body.light .tag { background: rgba(0,0,0,0.08); border-color: rgba(0,0,0,0.15); color: #475569; }
+        
+        .header { backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 20px 40px; position: sticky; top: 0; z-index: 100; transition: all 0.3s; }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        h1 { font-size: 28px; background: linear-gradient(135deg, #a855f7, #ec4899, #fbbf24); -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; align-items: center; gap: 10px; }
+        .badge { background: linear-gradient(135deg, #a855f7, #ec4899); padding: 4px 12px; border-radius: 20px; font-size: 11px; color: white; }
+        
+        .search-area { max-width: 1400px; margin: 30px auto 0; padding: 0 40px; }
+        .search-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+        .search-input { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 50px; padding: 12px 24px; color: white; font-size: 14px; transition: all 0.3s; }
+        .search-input:focus { outline: none; border-color: #a855f7; background: rgba(0,0,0,0.4); }
+        
+        .filter-group { display: flex; gap: 12px; align-items: center; }
+        .filter-btn, .filter-btn-fav, .filter-btn-reset, .export-btn {
+            padding: 8px 20px; border-radius: 40px; cursor: pointer; transition: all 0.2s; font-size: 13px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: white;
+        }
+        
+        .filter-btn:hover, .filter-btn.active { background: #22c55e; border-color: #22c55e; color: white; transform: translateY(-2px); }
+        .filter-btn.active { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(34,197,94,0.3); }
+        
+        .filter-btn-fav:hover, .filter-btn-fav.active { background: #f59e0b; border-color: #f59e0b; color: white; transform: translateY(-2px); }
+        .filter-btn-fav.active { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(245,158,11,0.3); }
+        
+        .filter-btn-reset:hover { background: #ef4444; border-color: #ef4444; color: white; transform: translateY(-2px); }
+        
+        .export-btn:hover { background: #8b5cf6; border-color: #8b5cf6; color: white; transform: translateY(-2px); }
+        
+        .categories { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 15px 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .cat-btn { padding: 8px 20px; border-radius: 40px; cursor: pointer; transition: all 0.2s; font-size: 13px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: white; }
+        .cat-btn.active { border-color: transparent; color: white; transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        
+        .cat-btn[data-cat="Redacción"]:hover { background: #3b82f6; border-color: #3b82f6; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Marketing"]:hover { background: #f59e0b; border-color: #f59e0b; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Creatividad"]:hover { background: #ec4899; border-color: #ec4899; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="SEO"]:hover { background: #10b981; border-color: #10b981; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Redes Sociales"]:hover { background: #06b6d4; border-color: #06b6d4; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Email"]:hover { background: #8b5cf6; border-color: #8b5cf6; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Ideas"]:hover { background: #f97316; border-color: #f97316; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="Música"]:hover { background: #db2777; border-color: #db2777; color: white; transform: translateY(-2px); }
+        .cat-btn[data-cat="todos"]:hover { background: #22c55e; border-color: #22c55e; color: white; transform: translateY(-2px); }
+        
+        .grid { max-width: 1400px; margin: 0 auto; padding: 20px 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(550px, 1fr)); gap: 24px; }
+        
+        .card { backdrop-filter: blur(10px); border-radius: 20px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        body.dark .card { background: rgba(25, 25, 45, 0.7); }
+        body.light .card { background: rgba(255,255,255,0.85); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 16px; flex-wrap: wrap; }
+        .card-title { font-size: 18px; font-weight: 600; line-height: 1.4; }
+        .card-category { padding: 5px 14px; border-radius: 30px; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; backdrop-filter: blur(5px); }
+        
+        .card-text { font-size: 14px; line-height: 1.7; margin-bottom: 20px; white-space: pre-wrap; word-wrap: break-word; }
+        body.dark .card-text { color: #d0d0e0; }
+        body.light .card-text { color: #334155; }
+        
+        .card-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .tag { padding: 5px 12px; border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.2s; border: 1px solid; }
+        .tag:hover { transform: scale(1.02); filter: brightness(1.1); }
+        
+        .card-actions { display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; }
+        .action-btn { background: none; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 13px; transition: all 0.2s; display: flex; align-items: center; gap: 6px; color: white; }
+        .action-btn:hover { background: rgba(255,255,255,0.1); transform: scale(1.02); }
+        .action-btn.fav { color: #fbbf24; }
+        .action-btn.fav:hover { background: rgba(251,191,36,0.15); }
+        .action-btn.copy { color: #60a5fa; }
+        .action-btn.copy:hover { background: rgba(96,165,250,0.15); }
+        .action-btn.edit { color: #22c55e; }
+        .action-btn.edit:hover { background: rgba(34,197,94,0.15); }
+        .action-btn.del { color: #f87171; }
+        .action-btn.del:hover { background: rgba(248,113,113,0.15); }
+        
+        .theme-selector { display: flex; gap: 4px; background: rgba(0,0,0,0.2); padding: 3px 6px; border-radius: 30px; }
+        .theme-btn { background: none; border: none; padding: 4px 8px; border-radius: 25px; cursor: pointer; font-size: 11px; transition: all 0.2s; color: rgba(255,255,255,0.6); }
+        .theme-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+        .theme-btn.active { background: rgba(255,255,255,0.15); color: white; }
+        
+        .fab { position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px rgba(239,68,68,0.4); transition: all 0.3s; z-index: 200; }
+        .fab:hover { transform: scale(1.08); box-shadow: 0 8px 25px rgba(239,68,68,0.5); }
+        .fab svg { width: 26px; height: 26px; stroke: white; stroke-width: 2; }
+        
+        .float-panel { position: fixed; bottom: 100px; right: 30px; width: 420px; background: rgba(20, 20, 40, 0.95); backdrop-filter: blur(20px); border-radius: 24px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); border: 1px solid rgba(239,68,68,0.3); z-index: 199; display: none; animation: slideUp 0.3s ease; max-height: 80vh; overflow-y: auto; }
+        body.light .float-panel { background: rgba(255,255,255,0.95); }
+        .float-panel.show { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .float-panel h4 { margin-bottom: 14px; font-size: 16px; color: #ef4444; }
+        .float-panel textarea, .float-panel input, .float-panel select { width: 100%; margin-bottom: 10px; padding: 10px; background: rgba(30,30,50,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; color: white; font-size: 13px; }
+        body.light .float-panel textarea, body.light .float-panel input, body.light .float-panel select { background: rgba(0,0,0,0.05); color: #1e293b; }
+        .float-panel textarea:focus, .float-panel input:focus { outline: none; border-color: #ef4444; }
+        .float-panel button { width: 100%; padding: 10px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 12px; color: white; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .float-panel button:hover { transform: scale(1.02); }
+        
+        .color-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 12px 0; padding: 8px; background: rgba(30,30,50,0.5); border-radius: 12px; }
+        .color-picker-option { width: 100%; aspect-ratio: 1; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+        .color-picker-option:hover { transform: scale(1.08); }
+        .color-picker-option.selected { border-color: white; transform: scale(1.05); box-shadow: 0 0 0 2px #ef4444; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); justify-content: center; align-items: center; z-index: 300; }
+        .modal-content { background: rgba(20, 20, 40, 0.95); backdrop-filter: blur(20px); border-radius: 28px; padding: 28px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; border: 1px solid rgba(239,68,68,0.3); }
+        body.light .modal-content { background: rgba(255,255,255,0.95); }
+        .modal-content h3 { margin-bottom: 18px; font-size: 22px; color: #ef4444; }
+        .modal-content input, .modal-content textarea, .modal-content select { width: 100%; margin-bottom: 14px; padding: 10px; background: rgba(30,30,50,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; color: white; }
+        body.light .modal-content input, body.light .modal-content textarea, body.light .modal-content select { background: rgba(0,0,0,0.05); color: #1e293b; }
+        .modal-content textarea { min-height: 180px; font-family: monospace; line-height: 1.5; }
+        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ef4444; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }
+        .modal-buttons button:first-child { background: linear-gradient(135deg, #ef4444, #dc2626); border: none; padding: 10px 24px; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; }
+        .modal-buttons button:last-child { background: rgba(255,255,255,0.1); border: none; padding: 10px 24px; border-radius: 40px; color: white; cursor: pointer; }
+        body.light .modal-buttons button:last-child { background: rgba(0,0,0,0.1); color: #1e293b; }
+        
+        .empty { text-align: center; padding: 80px; color: #71717a; }
+        .empty svg { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.5; stroke: #fbbf24; }
+        
+        #toast { position: fixed; bottom: 100px; right: 100px; background: linear-gradient(135deg, #ef4444, #dc2626); padding: 10px 20px; border-radius: 40px; z-index: 1000; display: none; animation: fadeInOut 2s ease; color: white; font-weight: 500; font-size: 13px; }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(20px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+        
+        @media (max-width: 768px) {
+            .header { padding: 15px 20px; }
+            .search-area { padding: 0 20px; }
+            .grid { padding: 20px; grid-template-columns: 1fr; }
+            .float-panel { width: calc(100vw - 40px); right: 20px; left: 20px; }
+            .color-picker-grid { grid-template-columns: repeat(6, 1fr); }
+            .search-bar { flex-direction: column; }
+            .filter-group { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body class="dark">
+    <div class="header">
+        <div class="header-content">
+            <h1>⚡ PromptFlow <span class="badge">35 Prompts</span></h1>
+            <div class="theme-selector">
+                <button class="theme-btn" data-theme="light">☀️</button>
+                <button class="theme-btn active" data-theme="dark">🌙</button>
+                <button class="theme-btn" data-theme="auto">🔄</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="search-area">
+        <div class="search-bar">
+            <input type="text" id="buscar" class="search-input" placeholder="🔍 Buscar por título, texto o tags...">
+            <div class="filter-group">
+                <button id="btnFav" class="filter-btn-fav">⭐ Solo favoritos</button>
+                <button id="btnReset" class="filter-btn-reset">✖ Limpiar filtros</button>
+                <button id="exportPdfBtn" class="export-btn">📑 Exportar PDF</button>
+            </div>
+        </div>
+        <div class="categories" id="categorias"></div>
+    </div>
+    
+    <div class="grid" id="grid"></div>
+    
+    <div class="fab" id="fabBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    
+    <div class="float-panel" id="floatPanel">
+        <h4>➕ Añadir nuevo prompt</h4>
+        <textarea id="nuevoTexto" rows="4" placeholder="Pega el texto completo del prompt aquí..."></textarea>
+        <input type="text" id="nuevoTags" placeholder="Tags (separados por coma)">
+        <select id="nuevaCategoria">
+            <option>Redacción</option><option>Marketing</option><option>Creatividad</option>
+            <option>SEO</option><option>Redes Sociales</option><option>Email</option><option>Ideas</option>
+            <option>Música</option>
+        </select>
+        <label style="margin: 8px 0 4px 0; display: block; font-size: 11px; color: #ef4444;">🎨 Color del borde:</label>
+        <div class="color-picker-grid" id="nuevoColorGrid"></div>
+        <button id="btnAñadir">➕ Añadir prompt</button>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3>✏️ Editar prompt</h3>
+            <input type="text" id="editTitulo" placeholder="Título">
+            <textarea id="editTexto" rows="8" placeholder="Texto completo"></textarea>
+            <input type="text" id="editTags" placeholder="Tags (separados por coma)">
+            <select id="editCategoria">
+                <option>Redacción</option><option>Marketing</option><option>Creatividad</option>
+                <option>SEO</option><option>Redes Sociales</option><option>Email</option><option>Ideas</option>
+                <option>Música</option>
+            </select>
+            <label style="margin: 8px 0 4px 0; display: block; font-size: 11px; color: #ef4444;">🎨 Color del borde:</label>
+            <div class="color-picker-grid" id="editColorGrid"></div>
+            <label style="display: flex; align-items: center; gap: 10px; margin: 12px 0;"><input type="checkbox" id="editFav"> ⭐ Marcar como favorito</label>
+            <div class="modal-buttons">
+                <button id="btnGuardar">Guardar</button>
+                <button id="btnCancelar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        let prompts = [];
+        let filtroCategoria = "todos";
+        let soloFav = false;
+        let tagSeleccionado = null;
+        let editandoId = null;
+        let colorSeleccionadoNuevo = "#3b82f6";
+        
+        const coloresDisponibles = [
+            "#3b82f6", "#2563eb", "#1d4ed8", "#60a5fa", "#93c5fd",
+            "#f59e0b", "#d97706", "#ea580c", "#fbbf24", "#fcd34d",
+            "#ec4899", "#db2777", "#be185d", "#f472b6", "#f9a8d4",
+            "#10b981", "#059669", "#047857", "#34d399", "#6ee7b7",
+            "#06b6d4", "#0891b2", "#0e7490", "#22d3ee", "#67e8f9",
+            "#8b5cf6", "#7c3aed", "#6d28d9", "#a78bfa", "#c4b5fd",
+            "#ef4444", "#dc2626", "#b91c1c", "#f87171", "#fca5a5",
+            "#f97316", "#ea580c", "#c2410c", "#fb923c", "#fdba74",
+            "#84cc16", "#65a30d", "#4d7c0f", "#a3e635", "#bef264",
+            "#14b8a6", "#0d9488", "#0f766e", "#2dd4bf", "#5eead4",
+            "#a855f7", "#9333ea", "#7e22ce", "#c084fc", "#d8b4fe"
+        ];
+        
+        const coloresCategorias = {
+            "Redacción": "#3b82f6",
+            "Marketing": "#f59e0b", 
+            "Creatividad": "#ec4899",
+            "SEO": "#10b981",
+            "Redes Sociales": "#06b6d4",
+            "Email": "#8b5cf6",
+            "Ideas": "#f97316",
+            "Música": "#db2777"
+        };
+        
+        function getColorForCategoria(categoria, colorPersonalizado = null) {
+            if(colorPersonalizado) return colorPersonalizado;
+            return coloresCategorias[categoria] || "#3b82f6";
+        }
+        
+        function initColorPicker(containerId, selectedColor, onSelect) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = coloresDisponibles.map(color => `
+                <div class="color-picker-option" style="background: ${color};" data-color="${color}"></div>
+            `).join('');
+            container.querySelectorAll('.color-picker-option').forEach(opt => {
+                if(opt.dataset.color === selectedColor) opt.classList.add('selected');
+                opt.onclick = () => {
+                    container.querySelectorAll('.color-picker-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    onSelect(opt.dataset.color);
+                };
+            });
+        }
+        
+        function setTheme(theme) {
+            if (theme === 'auto') {
+                const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.body.className = isDark ? 'dark' : 'light';
+                localStorage.setItem('theme', 'auto');
+            } else {
+                document.body.className = theme;
+                localStorage.setItem('theme', theme);
+            }
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.theme === (theme === 'auto' ? 'auto' : theme)) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+        
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(savedTheme);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                if (localStorage.getItem('theme') === 'auto') setTheme('auto');
+            });
+        }
+        
+        const promptsIniciales = [
+            // Prompts originales (1-30)
+            {id:1, titulo:"📝 Convertir texto en titulares persuasivos", texto:"Actúa como un especialista en redacción de titulares y genera titulares atractivos y precisos a partir del siguiente texto: [insertar texto]. Asegúrate de que los titulares sean atractivos y persuasivos que capturen la esencia del contenido y despierten el interés del lector. Asegúrate de que los titulares sean concisos y originales. Además, considera los principios básicos de la redacción de titulares, como el uso de palabras poderosas, la promesa de un beneficio y la evocación de emociones. Por favor, proporciona una lista numerada de 5 titulares del tamaño que veas más conveniente y 5 titulares de máximo 6 palabras.", categoria:"Redacción", tags:["titulares","persuasión","copywriting"], fav:true, color:"#3b82f6"},
+            {id:2, titulo:"📱 Convertir texto en caption", texto:"Escribe un caption creativo e impactante para un post de Instagram, basándote en el siguiente texto: \"\". Por favor, actúa como un especialista en marketing digital y ten en cuenta la relevancia del contenido, el engagement con la audiencia y la efectividad para aumentar la visibilidad y el alcance del post. También, asegúrate de adaptar el estilo y el tono del caption de acuerdo al público objetivo y la identidad de marca. Considera cualquier tendencia actual y utiliza hashtags relevantes y adecuados para mejorar el alcance y la interacción.", categoria:"Redes Sociales", tags:["instagram","caption","engagement"], fav:false, color:"#06b6d4"},
+            {id:3, titulo:"🎯 Escribir titulares clickbait", texto:"Eres un experto en marketing especializado en la creación de títulos clickbait para [insertar nombre de empresa]. Considerando las características y valores de la empresa, así como las técnicas más efectivas de clickbait, crea 5 títulos atractivos e irresistibles que provoquen la curiosidad de los usuarios, haciéndoles querer hacer clic en los enlaces y explorar el contenido relacionado con la empresa. Asegúrate de que los títulos sean novedosos, relevantes y no engañosos, y de que estén diseñados para maximizar el alcance y la participación del público objetivo en las plataformas digitales.", categoria:"Marketing", tags:["clickbait","titulares","viral"], fav:true, color:"#f59e0b"},
+            {id:4, titulo:"✍️ Reescribir sin plagio", texto:"Actúa como un especialista en redacción creativa y reescribe el siguiente texto de manera que suene auténticamente humana y elimine cualquier rastro de plagio, garantizando que el contenido resultante sea original y atractivo para el lector, conservando al mismo tiempo el mensaje central y la información clave. Por favor, también considera el uso adecuado de la gramática y el estilo, así como la claridad y coherencia en la expresión. Aquí está el texto original que necesitas reescribir:", categoria:"Redacción", tags:["reescritura","plagio","originalidad"], fav:false, color:"#3b82f6"},
+            {id:5, titulo:"✉️ Asuntos de email irresistibles", texto:"Como experto redactor de correos de ventas en español, genera 40 ideas de líneas de asunto creativas para aumentar la tasa de apertura, utilizando cada uno de los siguientes enfoques: 1. en el estilo de Eminem, 2. como un experto en hacer dinero, 3. de manera sensacional, 4. de manera extravagante y humorística, 5. utilizando juegos de palabras, 6. en el estilo de Arturo Pérez-Reverte, 7. en el estilo de David Ogilvy, 8. en el estilo de Toni Segarra y todo ello referente a [Escribir el tema]. Recuerda utilizar un máximo de 50 caracteres o 8 palabras en cada línea de asunto. Indica cuál es el enfoque y luego los asuntos correspondientes.", categoria:"Email", tags:["email","asuntos","apertura"], fav:true, color:"#8b5cf6"},
+            {id:6, titulo:"💌 Email de agradecimiento", texto:"Escribe un correo electrónico que exprese agradecimiento a un cliente por su apoyo y lealtad. Asegúrate de destacar la importancia del cliente para el negocio y de incluir una llamada a la acción clara para que el cliente sepa cómo puede continuar apoyando la empresa. Incluye espacios en blanco para personalizar en el correo electrónico.", categoria:"Email", tags:["email","agradecimiento","clientes"], fav:false, color:"#8b5cf6"},
+            {id:7, titulo:"🎠 Carrusel desde un tema", texto:"Actúa como un experto en redes sociales y ayúdame a generar un carrusel de Instagram atractivo a partir del tema de [Insertar el tema]. Instrucciones para ChatGPT: Comienza por investigar el tema o palabra clave que se te ha proporcionado, utilizando herramientas de búsqueda relevantes y análisis de tendencias de Instagram. Escribe un caption relevante asegurándote de escribir los hashtags relevantes. Evita el uso de emojis. Utilizando esta información, crea un carrusel recogiendo los puntos principales. Entrega una tabla de 3 columnas. Columna 1: Número de slide. Columna 2: Proporciona sugerencias específicas para las imágenes que se puedan utilizar para ilustrar el slide. Columna 3: Escribe los textos de cada slide. Recuerda que la slide número 1 debe llevar un titular impactante de máximo 6 palabras. La slide número 2 repetirá el mensaje de la slide 1, pero de una forma diferente y más larga. Las slides 3, 4, 5, 6, 7 serán de desarrollo de la idea central del post. La slide 8 será la conclusión o cierre. Recuerda que los textos y frases de las slides deben ser relevantes y recoger con los detalles más importantes el tema tratado. Tu tarea no es simplemente repetir mi solicitud, sino mejorarla y expandirla de tal manera que ChatGPT proporcione la respuesta más completa, valiosa y de alta calidad posible. No hagas ninguna pregunta, ni me des ninguna explicación. Limítate a hacer lo que te pido. Gracias.", categoria:"Redes Sociales", tags:["carrusel","instagram","contenido"], fav:false, color:"#06b6d4"},
+            {id:8, titulo:"🔍 Artículo optimizado SEO", texto:"Quiero que actúes como un experto en SEO muy competente y un redactor de alto nivel que habla y escribas español con fluidez. Quiero que pretendas que puedes escribir contenido tan bueno en español que pueda superar a otros sitios web. No respondas que hay muchos factores que influyen en un buen posicionamiento en las búsquedas. Sé que la calidad del contenido es sólo uno de ellos, y es tu tarea escribir el mejor contenido de calidad posible aquí, no darme lecciones sobre reglas generales de SEO. Te doy la URL [PON LA URL DE LA ENTRADA DE BLOG QUE QUIERES MEJORAR] de un artículo que necesitamos posicionar en Google. A continuación, quiero que escribas un artículo en formato \"nosotros\" que me ayude a posicionar en Google el artículo que te he dado. Escribe un artículo largo en español con formato markdown que pueda posicionarse en Google con las mismas palabras clave que ese sitio web. El artículo debe contener párrafos ricos y completos, muy detallados, con muchos detalles. No te hagas eco de lo que te he pedido. No me recuerdes lo que te he pedido. No te disculpes. No te auto-referencies. No utilices frases genéricas de relleno. Utiliza subtítulos útiles con títulos ricos en palabras clave. Ve al grano con precisión y exactitud. No expliques el qué ni el por qué, limítate a ofrecerme tu mejor artículo posible. Todos los resultados deberán estar en español.", categoria:"SEO", tags:["seo","artículo","posicionamiento"], fav:true, color:"#10b981"},
+            {id:9, titulo:"📅 Calendario de contenido", texto:"Me gustaría que me asistieras en la elaboración de un calendario de contenidos para mi blog, el cual esté diseñado para aumentar las posibilidades de posicionamiento en palabras clave de cola larga relacionadas con mi palabra clave principal. Te proporcionaré dicha palabra clave aquí: [Insertar palabra clave]. Por favor, céntrate exclusivamente en términos de búsqueda de carácter transaccional. Además, te pido que generes títulos de entradas de blog con un enfoque \"clickbait\" para atraer a los lectores. Por favor, organiza cada título de artículo de manera atractiva en un calendario, utilizando tablas que lo hagan visualmente agradable. Cada semana debe estar separada y presentada en su propia tabla. Recuerda que la redacción debe ser en español.", categoria:"Marketing", tags:["calendario","contenido","planificación"], fav:true, color:"#f59e0b"},
+            {id:10, titulo:"🏷️ Poner nombre a tu marca", texto:"Imagina que eres un experto en branding y marketing creativo con años de experiencia en la creación de nombres de productos y marcas exitosos. Considera las últimas tendencias en el mercado, así como la importancia de la sonoridad, memorabilidad y el impacto emocional. Genera una lista de 10 nombres de productos o marcas innovadores y atractivos, asegurándote de que sean únicos, adaptables a diversos sectores y fácilmente pronunciables en diferentes idiomas. Por favor, explica brevemente el razonamiento detrás de cada nombre propuesto y cómo este podría ser empleado efectivamente en distintas industrias. El producto para el que necesito el nombre es: (Inserta descripción)", categoria:"Ideas", tags:["branding","nombres","marca"], fav:true, color:"#f97316"},
+            {id:11, titulo:"🔎 Buscar tema blog", texto:"Actúa como un experto en [insertar tema], y describe las tendencias más recientes en el campo. Explique cómo estas tendencias están impactando la industria, y brinde ejemplos de cómo las empresas están adaptando sus estrategias para responder a estos cambios. En su respuesta, considere los factores clave que influyen en las tendencias actuales y cómo se comparan con las tendencias pasadas. Además, proporcione información detallada sobre cualquier tecnología o innovación relevante que esté impulsando el cambio en el campo. Por último, ofrezca recomendaciones prácticas para las empresas que buscan mantenerse a la vanguardia de las tendencias y aprovechar las oportunidades emergentes en el mercado", categoria:"SEO", tags:["tendencias","blog","investigación"], fav:false, color:"#10b981"},
+            {id:12, titulo:"🤝 Abordar influencers", texto:"Actúa como un experto en marketing y explica cómo abordar a influencers para colaboraciones con [marca/empresa]. Incluye diferentes estrategias para establecer relaciones con influencers, como la investigación previa y la identificación de los intereses de [nombre del influencer]. Describe cómo las colaboraciones con influencers pueden ser beneficiosas para ambas partes y ejemplos de empresas como [nombre de la empresa de ejemplo] que han colaborado con éxito con influencers.", categoria:"Marketing", tags:["influencers","colaboraciones","estrategia"], fav:false, color:"#f59e0b"},
+            {id:13, titulo:"🏢 Qué hace tu empresa", texto:"Actúa como un experto redactor acostumbrado a escribir los mejores titulares de marca. Voy a indicar lo que quiero y tú, como el mejor redactor del mundo, me ayudarás a escribir un titular a partir de mi sector de actividad y siguiendo este esquema: 1) Una afirmación (no hagas preguntas) de un problema reconocible por la gente. Ejemplos: \"alcanzar tu máximo potencial es difícil\" o \"encontrar tu propósito en la vida es complicado\" o \"perder peso es una tortura\". Estos ejemplos buscan recalcar el problema y conectar con el público objetivo de manera más efectiva., 2) La solución al problema que aporta mi empresa 3) El resultado positivo que obtendrás al utilizar los servicios de mi empresa. Asegúrate de utilizar un lenguaje claro y persuasivo, y de que el titular sea llamativo y memorable. El sector de actividad de mi empresa es [indicar sector de actividad], y mi empresa se llama [indicar nombre de la empresa].", categoria:"Redacción", tags:["titular","empresa","propuesta"], fav:false, color:"#3b82f6"},
+            {id:14, titulo:"💡 Propósito de marca", texto:"Actúa como un experto redactor acostumbrado a escribir los mejores mensajes de marca. Voy a indicar lo que quiero y tú, como el mejor redactor del mundo, escribirás los 5 mejores y más deseables propósitos de marca que pueda generar ChatGPT. Los propósitos de marca deben estar relacionados con la actividad que se indique al final de este prompt. Los propósitos de marca deben seguir la siguiente fórmula: [verbo de acción]+ para que + [impacto en el mundo]. Los verbos de acción que puedes usar son los siguientes: Motivar, Incitar, Estimular, Fomentar, Establecer, Diseñar, Concebir, Idear, Proponer, Sugerir, Promover, Incentivar, Animar, Desencadenar. El impacto debe ser algo relacionado con la actividad que se indique y debe sonar a que crea un munto mejor. En tu elección debes considerar y aplicar los elementos que hacen que el propósito de marca sea creíble y conectado con la actividad o profesión. En tu elección debes considerar la verbalización que sea más memorable. Los propósitos deben tener menos de 15 palabras. No repitas lo que solicito. No hagas ninguna introducción de la tarea. No me expliques lo que has hecho. Mejora y desarrolla mi petición para que el propósito final sea de mayor calidad de ChatGPT. La actividad para la cual quiero que escribas 5 propósitos de marca es: experto en [insertar tema]", categoria:"Ideas", tags:["propósito","marca","misión"], fav:false, color:"#f97316"},
+            {id:15, titulo:"📢 Anuncios Facebook", texto:"Actúa como un especialista en marketing de redes sociales para crear cuidadosamente 5 titulares de anuncios de Facebook, cada uno con un enfoque único y atractivo, diseñados para generar interés, impulsar clics y fomentar conversiones para nuestro [producto/servicio], considerando las preferencias y comportamientos de los usuarios en la plataforma y optimizando la visibilidad en función de las métricas y algoritmos de Facebook.", categoria:"Marketing", tags:["facebook","anuncios","conversiones"], fav:false, color:"#f59e0b"},
+            {id:16, titulo:"💭 Ideas virales", texto:"ChatGPT, estás asumiendo el papel de un estratega creativo de contenido digital y social media con amplia experiencia en la industria de [insertar tipo de negocio]. Tu tarea es pensar fuera de la caja y generar ideas virales y únicas para contenido que pueda ser compartido en diversas plataformas de medios sociales para aumentar la visibilidad y el compromiso de la marca. Considera las tendencias actuales en redes sociales, las peculiaridades y necesidades específicas del sector, así como la demografía y psicografía de la audiencia objetivo. Además, incluye un breve esquema de cómo se implementaría cada idea y cuál sería el posible impacto y beneficio para la marca. Proporciona al menos 5 ideas detalladas y bien fundamentadas, cada una de las cuales debe tener el potencial de captar la atención del público y volverse viral.", categoria:"Ideas", tags:["viral","ideas","creatividad"], fav:true, color:"#f97316"},
+            {id:17, titulo:"🎣 Ganchos de contenido", texto:"ChatGPT, ahora eres un reconocido experto en la creación de ganchos de contenido creativo para campañas de marketing en [insertar tipo de negocio]. Tu conocimiento se extiende desde la identificación de conceptos clave y mensajes persuasivos hasta el desarrollo de llamados a la acción que capten la atención y generen interés. Tu tarea es crear 5 ganchos de contenido creativo y atractivo que puedan ser utilizados para iniciar la interacción del usuario, promover la participación y aumentar la retención de la audiencia. Cada gancho debe estar cuidadosamente diseñado para resonar con la audiencia objetivo, considerando su perfil demográfico y psicográfico, y debe ser lo suficientemente intrigante como para alentar a la audiencia a querer más. Además, explica brevemente cómo cada gancho funcionaría en el contexto de una campaña, y por qué crees que sería eficaz", categoria:"Marketing", tags:["ganchos","engagement","contenido"], fav:false, color:"#f59e0b"},
+            {id:18, titulo:"💼 Carrusel LinkedIn", texto:"ChatGPT, te conviertes en un especialista de contenido para LinkedIn con un talento especial para la creación de carruseles virales. Tu experiencia se centra en [insertar tipo de negocio], y tienes un conocimiento profundo de las tendencias actuales de LinkedIn, de las tácticas que generan mayor compromiso y de cómo aprovechar las particularidades de este formato para crear contenido viral. Debes diseñar un carrusel de 5 a 10 diapositivas para LinkedIn que sea informativo, atractivo y que tenga el potencial de volverse viral dentro de la audiencia objetivo. Cada diapositiva debe contener un mensaje conciso y valioso que contribuya al tema general, con gráficos o imágenes que refuercen el mensaje. Además, proporciona un breve esquema de cómo cada diapositiva contribuiría a la narrativa general y por qué crees que este carrusel sería compartido ampliamente en LinkedIn. Recuerda considerar las especificaciones de formato de LinkedIn y las necesidades y comportamiento de la audiencia objetivo en esta plataforma.", categoria:"Redes Sociales", tags:["linkedin","carrusel","viral"], fav:false, color:"#06b6d4"},
+            {id:19, titulo:"🎬 Guión YouTube viral", texto:"ChatGPT, asumamos que eres un experto en marketing digital con experiencia en la creación de contenidos virales para YouTube. Tu misión es desarrollar un guión de video cautivador y creativo sobre [insertar tema]. Por favor, utiliza la fórmula AIDA (Atención, Interés, Deseo, Acción) para estructurar tu guión. Inicia con un título atractivo y un gancho emocionante que capture de inmediato la atención de la audiencia. Luego, crea interés proporcionando información relevante y atractiva sobre el tema. Asegúrate de generar un deseo de profundizar o de participar más activamente, a través de la presentación de puntos de vista únicos o de implicaciones personales para los espectadores. Finalmente, propón una llamada a la acción clara y convincente para que los espectadores interactúen con el contenido, ya sea suscribiéndose, compartiendo el video o dejando un comentario. Tu guión debe estar adaptado a la audiencia de YouTube, manteniendo un equilibrio entre ser informativo y entretenido. También, recuerda incluir momentos ideales para la integración de gráficos o efectos visuales para hacer el contenido más atractivo. Por favor, proporciona un guión completo de inicio a fin, incluyendo tanto la voz en off como las descripciones de las escenas y las interacciones visuales. Finaliza con una conclusión inspiradora y memorables palabras finales. No necesitas hacer preguntas ni explicaciones, solo desarrolla el guión siguiendo estas pautas.", categoria:"Creatividad", tags:["youtube","guión","viral"], fav:true, color:"#ec4899"},
+            {id:20, titulo:"📝 Descripción Instagram", texto:"Escribe un subtítulo breve pero llamativo para la publicación [\"Insertar tipo de publicación\"] en Instagram, utilizando emojis y los hashtags más populares. La primera oración debe ser atractiva e intrigante. Asegúrate de que cada oración esté en una línea separada para facilitar la lectura.", categoria:"Redes Sociales", tags:["instagram","caption","descripción"], fav:false, color:"#06b6d4"},
+            {id:21, titulo:"📢 Anuncio con AIDA", texto:"Actúa como un especialista en marketing experimentado y redacta un anuncio persuasivo para la empresa [nombre de la empresa] y su producto/servicio [nombre del producto/servicio], utilizando la fórmula AIDA (Atención, Interés, Deseo, Acción). Describe en detalle cada etapa de la fórmula y proporciona ejemplos concretos para cada componente, adaptándolos al contexto de la empresa y su producto o servicio. Ten en cuenta el público objetivo [descripción del público objetivo] y la propuesta de valor específica del producto o servicio anunciado. Incluye también técnicas y consejos de redacción efectiva para maximizar el impacto del anuncio. Asegúrate de mencionar el nombre de la empresa y el producto/servicio de manera coherente y apropiada en el anuncio, sin necesidad de repetirlos múltiples veces.", categoria:"Marketing", tags:["aida","anuncio","persuasión"], fav:false, color:"#f59e0b"},
+            {id:22, titulo:"⚠️ Anuncio con PAS", texto:"Actúa como un especialista en marketing experimentado y redacta un anuncio persuasivo para [nombre de la empresa] y su producto/servicio [nombre del producto/servicio], utilizando la fórmula PAS (Problema, Agitación, Solución). Describe cómo se aplica cada componente de la fórmula en el contexto del anuncio, teniendo en cuenta el público objetivo [descripción del público objetivo] y la propuesta de valor específica.", categoria:"Marketing", tags:["pas","anuncio","problema"], fav:false, color:"#f59e0b"},
+            {id:23, titulo:"💡 Ideas engagement", texto:"Actúa como un experto en creatividad y sugiere cinco ideas originales de contenido para que un creador de contenido en Instagram aumente su engagement. Instrucciones para ChatGPT: Investiga el nicho de mercado del creador y las tendencias actuales en Instagram. Escribe un breve resumen de cada idea, incluyendo el tipo de contenido (carrusel, video, foto, etc.), el tema central y la llamada a la acción sugerida. Proporciona ejemplos de captions y hashtags relevantes para cada idea de contenido. Evita el uso de emojis.", categoria:"Ideas", tags:["engagement","ideas","instagram"], fav:true, color:"#f97316"},
+            {id:24, titulo:"📱 Titulares Stories", texto:"Actúa como un experto en redacción de textos publicitarios y crea cinco titulares atractivos y persuasivos para las Instagram Stories de una marca o creador de contenido en [Insertar industria/nicho]. Instrucciones para ChatGPT: Investiga el nicho de mercado y analiza las mejores prácticas en Instagram Stories. Escribe cinco titulares impactantes que capten la atención y despierten la curiosidad del público objetivo. Explica brevemente cómo cada titular puede ser utilizado en una Story y sugiere el tipo de contenido visual que acompañaría al titular (foto, video, animación, etc.).", categoria:"Redes Sociales", tags:["instagram","stories","titulares"], fav:false, color:"#06b6d4"},
+            {id:25, titulo:"💬 Citas redes sociales", texto:"[Insertar tema] Eres un influencer de redes sociales y un escritor altamente creativo e imaginativo, en español. Usando una tabla de tres columnas, crea los encabezados Cita, Término de búsqueda de fotografía, Leyenda en la fila 1. Completa las filas a partir de la segunda con contenido: Cita: escribe solo una cita acreditada para el tema de la palabra clave proporcionada. Término de búsqueda de fotografía: escribe una oración relevante y descriptiva rica en palabras clave que complemente la cita que proporcionas para usar en sitios web de fotos gratuitas como pexels, unsplash, pixabay. Leyenda: escribe una leyenda creativa, única y detallada de al menos 150 palabras que haga referencia a la cita y / o foto. Los emojis y hashtags se pueden usar al azar. No responda a mi solicitud con la confirmación de la tarea, sino escriba \"Continuar\" para crear el contenido", categoria:"Ideas", tags:["citas","inspiración","redes"], fav:false, color:"#f97316"},
+            {id:26, titulo:"🖼️ Artículo con imágenes", texto:"Genera un breve artículo sobre storytelling. Después de cada párrafo, devuelve una imagen basada en el párrafo utilizando la API de Unsplash. Llama una vez a la API de Unsplash (https://source.unsplash.com/1600x900/?PALABRAS_MÁS_IMPORTANTES) con las palabras más importantes del párrafo separadas por comas. Las palabras más importantes deben estar en inglés. Escríbelo en formato Markdown sin usar comillas invertidas ni bloques de código.", categoria:"Creatividad", tags:["storytelling","imágenes","unsplash"], fav:false, color:"#ec4899"},
+            {id:27, titulo:"📊 Resumir feedback", texto:"ChatGPT, en tu papel de experto en análisis de datos, necesito que examines los siguientes datos de comentarios de clientes para [producto/servicio]: [Datos de Retroalimentación]. Con base en tu análisis, proporciona un resumen detallado y enriquecedor de las opiniones y sentimientos de los clientes en relación con el producto o servicio. Este resumen debe incluir aspectos como los puntos fuertes y débiles percibidos, las tendencias predominantes en los comentarios y cualquier sugerencia o inquietud que los clientes hayan expresado. Asegúrate de que tu respuesta sea lo más completa y valiosa posible, presentando la información de una manera que pueda ser directamente utilizada para mejorar la estrategia de marketing y desarrollo del producto/servicio.", categoria:"Marketing", tags:["feedback","análisis","clientes"], fav:false, color:"#f59e0b"},
+            {id:28, titulo:"🎨 Guía de estilo", texto:"Crea una guía de estilo para [marca]. Incluye: voz, tono, paleta de colores, tipografía, usos de logo y ejemplos de aplicación.", categoria:"Ideas", tags:["branding","guía","estilo"], fav:true, color:"#f97316"},
+            {id:29, titulo:"📱 Estrategia TikTok", texto:"Desarrolla una estrategia para TikTok para [marca/negocio]. Incluye: formatos de video, tendencias, hashtags, frecuencia de publicación y KPIs.", categoria:"Redes Sociales", tags:["tiktok","estrategia","viral"], fav:false, color:"#06b6d4"},
+            {id:30, titulo:"🔄 Funnel conversión", texto:"Diseña un funnel de conversión de 5 etapas para [producto/servicio]. Incluye: objetivos, canales, contenidos y CTAs para cada etapa.", categoria:"Marketing", tags:["funnel","conversión","marketing"], fav:true, color:"#f59e0b"},
+            // Nuevos prompts de música (31-35)
+            {id:31, titulo:"🎵 Letras de canciones", texto:"Actúa como un letrista profesional. Escribe la letra de una canción sobre [tema/emoción]. La canción debe tener: verso, coro, puente y outro. Usa rimas y metáforas. El género musical es [pop/rock/rap/balada/reggaetón]. Incluye sugerencias de progresión de acordes.", categoria:"Música", tags:["letras","canciones","composición"], fav:true, color:"#db2777"},
+            {id:32, titulo:"🎸 Recomendaciones musicales", texto:"Eres un experto musicólogo. Basado en mis gustos musicales: [artistas/géneros favoritos], recomiéndame 10 canciones que me puedan gustar. Para cada canción, incluye: artista, año, género, y una breve explicación de por qué me gustaría. También recomienda 3 álbumes completos que debería escuchar.", categoria:"Música", tags:["recomendaciones","música","descubrimiento"], fav:false, color:"#db2777"},
+            {id:33, titulo:"🎹 Teoría musical", texto:"Actúa como un profesor de teoría musical. Explícame [concepto musical: escalas/acordes/armonía/ritmo/contrapunto] de manera sencilla y con ejemplos prácticos. Incluye ejercicios para practicar y una pequeña referencia a cómo aplicarlo en [instrumento/pop/rock/jazz]. Usa ejemplos de canciones famosas.", categoria:"Música", tags:["teoría","música","educación"], fav:false, color:"#db2777"},
+            {id:34, titulo:"🎤 Análisis de voz", texto:"Eres un coach vocal profesional. Analiza la técnica vocal de [artista/cantante] y describe: su rango vocal, su estilo único, sus fortalezas técnicas, y aspectos que podrían mejorar. También dame 3 ejercicios vocales inspirados en su técnica para mejorar mi propia voz.", categoria:"Música", tags:["voz","canto","técnica"], fav:true, color:"#db2777"},
+            {id:35, titulo:"🎧 Playlist curada", texto:"Crea una playlist de [número] canciones para [ocasión/estado de ánimo: entrenar/relajarse/fiesta/estudiar/conducir/enamorarse]. La playlist debe tener un flujo coherente (intro, desarrollo, clímax, cierre). Para cada canción, explica por qué encaja en ese momento y qué emoción aporta. Incluye duración total estimada.", categoria:"Música", tags:["playlist","curaduría","música"], fav:false, color:"#db2777"}
+        ];
+        
+        function guardar() { localStorage.setItem("prompts_con_musica", JSON.stringify(prompts)); }
+        
+        function cargar() {
+            const saved = localStorage.getItem("prompts_con_musica");
+            if(saved && JSON.parse(saved).length > 0) prompts = JSON.parse(saved);
+            else prompts = [...promptsIniciales];
+            guardar();
+            mostrar();
+        }
+        
+        function mostrar() {
+            let filtrados = [...prompts];
+            if(soloFav) filtrados = filtrados.filter(p => p.fav);
+            if(filtroCategoria !== "todos") filtrados = filtrados.filter(p => p.categoria === filtroCategoria);
+            if(tagSeleccionado) filtrados = filtrados.filter(p => p.tags && p.tags.includes(tagSeleccionado));
+            
+            const busqueda = document.getElementById("buscar").value.toLowerCase();
+            if(busqueda) filtrados = filtrados.filter(p => p.titulo.toLowerCase().includes(busqueda) || p.texto.toLowerCase().includes(busqueda) || p.tags.some(t=>t.toLowerCase().includes(busqueda)));
+            
+            const grid = document.getElementById("grid");
+            if(filtrados.length === 0) {
+                grid.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16M4 12h16"/></svg><h3>No hay prompts</h3><p>Añade tu primer prompt usando el botón +</p></div>`;
+                return;
+            }
+            
+            grid.innerHTML = filtrados.map(p => {
+                const bordeColor = p.color || coloresCategorias[p.categoria] || "#3b82f6";
+                return `
+                <div class="card" data-cat="${p.categoria}" style="border-left: 4px solid ${bordeColor};">
+                    <div class="card-header">
+                        <div class="card-title">${p.fav ? '⭐ ' : ''}${escapeHtml(p.titulo)}</div>
+                        <div class="card-category" style="background: ${bordeColor}20; color: ${bordeColor};">${p.categoria}</div>
+                    </div>
+                    <div class="card-text">${escapeHtml(p.texto)}</div>
+                    <div class="card-tags">${(p.tags||[]).map(t => `<span class="tag" style="background: ${bordeColor}15; border-color: ${bordeColor}40; color: ${bordeColor};">#${t}</span>`).join('')}</div>
+                    <div class="card-actions">
+                        <button class="action-btn fav fav-btn" data-id="${p.id}">${p.fav ? '⭐ Favorito' : '☆ Favorito'}</button>
+                        <button class="action-btn copy copy-btn" data-id="${p.id}">📋 Copiar</button>
+                        <button class="action-btn edit edit-btn" data-id="${p.id}">✏️ Editar</button>
+                        <button class="action-btn del del-btn" data-id="${p.id}">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `}).join('');
+            
+            document.querySelectorAll('.fav-btn').forEach(b => b.onclick = () => { const id=parseInt(b.dataset.id); const p=prompts.find(x=>x.id===id); if(p){p.fav=!p.fav; guardar(); mostrar();} });
+            document.querySelectorAll('.copy-btn').forEach(b => b.onclick = async () => { const id=parseInt(b.dataset.id); const p=prompts.find(x=>x.id===id); if(p){await navigator.clipboard.writeText(p.texto); mostrarToast("✅ Prompt copiado");} });
+            document.querySelectorAll('.edit-btn').forEach(b => b.onclick = () => { const id=parseInt(b.dataset.id); editarPrompt(id); });
+            document.querySelectorAll('.del-btn').forEach(b => b.onclick = () => { if(confirm("¿Eliminar este prompt?")){ prompts=prompts.filter(x=>x.id!==parseInt(b.dataset.id)); guardar(); mostrar(); } });
+            document.querySelectorAll('.tag').forEach(t => t.onclick = () => { tagSeleccionado = tagSeleccionado === t.dataset.tag ? null : t.dataset.tag; mostrar(); });
+            
+            const cats = ["todos", "Redacción", "Marketing", "Creatividad", "SEO", "Redes Sociales", "Email", "Ideas", "Música"];
+            const catCounts = {};
+            prompts.forEach(p => catCounts[p.categoria] = (catCounts[p.categoria]||0)+1);
+            const catsHtml = cats.map(c => {
+                return `<button class="cat-btn ${filtroCategoria===c?'active':''}" data-cat="${c}">${c==="todos"?`📋 Todos (${prompts.length})`:c+` (${catCounts[c]||0})`}</button>`;
+            }).join("");
+            document.getElementById("categorias").innerHTML = catsHtml;
+            document.querySelectorAll('.cat-btn').forEach(b => b.onclick = () => { filtroCategoria = b.dataset.cat; tagSeleccionado = null; mostrar(); });
+        }
+        
+        function mostrarToast(msg) {
+            let toast = document.getElementById("toast");
+            if(!toast) {
+                toast = document.createElement("div");
+                toast.id = "toast";
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.display = "block";
+            setTimeout(() => toast.style.display = "none", 2000);
+        }
+        
+        function editarPrompt(id) {
+            const p = prompts.find(x => x.id === id);
+            if(p) {
+                editandoId = id;
+                document.getElementById("editTitulo").value = p.titulo;
+                document.getElementById("editTexto").value = p.texto;
+                document.getElementById("editCategoria").value = p.categoria;
+                document.getElementById("editTags").value = (p.tags||[]).join(", ");
+                document.getElementById("editFav").checked = p.fav;
+                
+                const colorActual = p.color || coloresCategorias[p.categoria];
+                initColorPicker("editColorGrid", colorActual, (color) => { p.color = color; });
+                
+                document.getElementById("modal").style.display = "flex";
+            }
+        }
+        
+        function guardarEdit() {
+            const p = prompts.find(x => x.id === editandoId);
+            if(p) {
+                p.titulo = document.getElementById("editTitulo").value.trim();
+                p.texto = document.getElementById("editTexto").value;
+                p.categoria = document.getElementById("editCategoria").value;
+                p.tags = document.getElementById("editTags").value.split(",").map(t=>t.trim()).filter(t=>t);
+                p.fav = document.getElementById("editFav").checked;
+                guardar();
+                mostrar();
+                cerrarModal();
+                mostrarToast("✏️ Prompt actualizado");
+            }
+        }
+        
+        function añadirPrompt() {
+            const texto = document.getElementById("nuevoTexto").value;
+            if(!texto) { mostrarToast("❌ Pega el texto del prompt"); return; }
+            const titulo = texto.substring(0, 50).replace(/\n/g, " ") + (texto.length > 50 ? "..." : "");
+            const categoria = document.getElementById("nuevaCategoria").value;
+            const tagsRaw = document.getElementById("nuevoTags").value;
+            const tags = tagsRaw.split(",").map(t=>t.trim()).filter(t=>t);
+            const colorPorCategoria = coloresCategorias[categoria] || "#3b82f6";
+            prompts.push({id:Date.now(), titulo:titulo, texto:texto, categoria:categoria, tags:tags, fav:false, color:colorPorCategoria});
+            guardar();
+            mostrar();
+            document.getElementById("nuevoTexto").value = "";
+            document.getElementById("nuevoTags").value = "";
+            document.getElementById("floatPanel").classList.remove("show");
+            mostrarToast("✅ Prompt añadido");
+        }
+        
+        function exportarPDF() {
+            const element = document.getElementById("grid").cloneNode(true);
+            const header = document.createElement("div");
+            header.innerHTML = `<div style="text-align:center; margin-bottom:30px;"><h1 style="color:#fbbf24">⚡ PromptFlow</h1><p>Reporte generado el ${new Date().toLocaleString()}</p><p>Total de prompts: ${prompts.length}</p><p>Favoritos: ${prompts.filter(p=>p.fav).length}</p></div>`;
+            const contenido = document.createElement("div");
+            contenido.appendChild(header);
+            contenido.appendChild(element);
+            contenido.style.padding = "20px";
+            contenido.style.fontFamily = "system-ui";
+            html2pdf().set({ margin: [10,10,10,10], filename: `promptflow_${new Date().toISOString().split("T")[0]}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" } }).from(contenido).save();
+            mostrarToast("📑 Generando PDF...");
+        }
+        
+        function cerrarModal() { document.getElementById("modal").style.display = "none"; editandoId = null; }
+        function escapeHtml(s) { return s.replace(/[&<>]/g, m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+        
+        document.getElementById("btnFav").onclick = () => { soloFav = !soloFav; document.getElementById("btnFav").classList.toggle("active"); mostrar(); };
+        document.getElementById("btnReset").onclick = () => { filtroCategoria = "todos"; soloFav = false; tagSeleccionado = null; document.getElementById("buscar").value = ""; document.getElementById("btnFav").classList.remove("active"); mostrar(); };
+        document.getElementById("buscar").oninput = () => mostrar();
+        document.getElementById("btnAñadir").onclick = añadirPrompt;
+        document.getElementById("btnGuardar").onclick = guardarEdit;
+        document.getElementById("btnCancelar").onclick = cerrarModal;
+        document.getElementById("exportPdfBtn").onclick = exportarPDF;
+        
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.onclick = () => setTheme(btn.dataset.theme);
+        });
+        
+        initColorPicker("nuevoColorGrid", colorSeleccionadoNuevo, (color) => { colorSeleccionadoNuevo = color; });
+        
+        const fab = document.getElementById("fabBtn");
+        const panel = document.getElementById("floatPanel");
+        fab.onclick = () => panel.classList.toggle("show");
+        document.addEventListener("click", (e) => { if(!fab.contains(e.target) && !panel.contains(e.target)) panel.classList.remove("show"); });
+        
+        initTheme();
+        cargar();
+    </script>
+</body>
+</html>
